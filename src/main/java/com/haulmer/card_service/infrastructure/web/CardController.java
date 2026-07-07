@@ -87,7 +87,7 @@ public class CardController {
     /**
      * Busca tarjetas por los últimos 4 dígitos del PAN 
      */
-    @GetMapping(":search")
+    @GetMapping("/search")
     public ResponseEntity<List<CardResponse>> searchCards(@RequestParam String last4) {
         List<CardResponse> results = cardUseCase.searchByLast4(last4)
                 .stream()
