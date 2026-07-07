@@ -6,7 +6,7 @@ CRUD de tarjetas desplegado en AWS para desafío técnico.
 
 ## Stack
 
-- Java 17 + Spring Boot 3.5
+- Java 17 + Spring Boot 3.5.X
 - Arquitectura Hexagonal
 - PostgreSQL 16 en Amazon RDS
 - ECS Fargate con 2 réplicas detrás de un ALB
@@ -82,7 +82,7 @@ curl "http://cards-alb-1047621967.us-east-1.elb.amazonaws.com/cards?limit=10&cur
 
 **Buscar por últimos 4**
 ```bash
-curl "http://cards-alb-1047621967.us-east-1.elb.amazonaws.com/cards:search?last4=0366"
+curl "http://cards-alb-1047621967.us-east-1.elb.amazonaws.com/cards/search?last4=0366"
 ```
 
 **Health**
