@@ -6,6 +6,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.haulmer.card_service.domain.exception.CardNotFoundException;
+import com.haulmer.card_service.domain.exception.IdempotencyConflictException;
+import com.haulmer.card_service.domain.exception.InvalidExpirationException;
+import com.haulmer.card_service.domain.exception.InvalidPanException;
+import com.haulmer.card_service.domain.exception.InvalidSearchParameterException;
 import com.haulmer.card_service.domain.model.Card;
 import com.haulmer.card_service.domain.model.CardToSave;
 import com.haulmer.card_service.domain.port.in.CardUseCase;
@@ -34,13 +39,14 @@ public class CardDomainService implements CardUseCase {
             Optional<UUID> existingId = cardRepository.findCardIdByIdempotencyKey(idempotencyKey);
             if (existingId.isPresent()) {
                 return cardRepository.findById(existingId.get())
-                        .orElseThrow(() -> new IllegalStateException("Idempotency record points to missing card"));
+                        .orElseThrow(() -> new IdempotencyConflictException(
+                        "El registro de idempotencia apunta a una tarjeta inexistente"));
             }
         }
 
         // Valido el PAN con el algoritmo Luhn antes de cualquier operación
         if (!isValidLuhn(pan)) {
-            throw new IllegalArgumentException("Invalid PAN: Luhn validation failed");
+            throw new InvalidPanException("PAN inválido: no pasa la validación de Luhn");
         }
 
         // Valido que la tarjeta no este vencida
@@ -73,7 +79,7 @@ public class CardDomainService implements CardUseCase {
     @Override
     public Card findById(UUID id) {
         return cardRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Card not found: " + id));
+                .orElseThrow(() -> new CardNotFoundException(id.toString()));
     }
 
     @Override
@@ -88,7 +94,7 @@ public class CardDomainService implements CardUseCase {
     @Override
     public List<Card> searchByLast4(String last4) {
         if (last4 == null || !last4.matches("\\d{4}")) {
-            throw new IllegalArgumentException("last4 must be exactly 4 numeric digits");
+            throw new InvalidSearchParameterException("last4 must be exactly 4 numeric digits");
         }
         return cardRepository.findByLast4(last4);
     }
@@ -131,7 +137,7 @@ public class CardDomainService implements CardUseCase {
         LocalDate expiration = LocalDate.of(year, month, 1)
                 .plusMonths(1).minusDays(1);
         if (expiration.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("Card is expired");
+            throw new InvalidExpirationException("Card is expired");
         }
     }
 }

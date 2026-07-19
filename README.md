@@ -22,7 +22,7 @@ CRUD de tarjetas desplegado en AWS para desafío técnico.
 
 | Componente | Valor |
 |-----------|-------|
-| ALB | cards-alb-1047621967.us-east-1.elb.amazonaws.com |
+| ALB | card-service.androidehub.com |
 | Task 1 | 172.31.73.67:8080 |
 | Task 2 | 172.31.93.123:8080 |
 | RDS | cards-db.c0dkoeckcinj.us-east-1.rds.amazonaws.com |
@@ -63,7 +63,7 @@ $env:DB_PASSWORD="postgres"
 
 **Crear tarjeta**
 ```bash
-curl -X POST http://cards-alb-1047621967.us-east-1.elb.amazonaws.com/cards \
+curl -X POST https://card-service.androidehub.com/cards \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440000" \
   -d '{"pan":"4532015112830366","expirationMonth":12,"expirationYear":2027,"cardholderName":"Juan Perez"}'
@@ -71,23 +71,23 @@ curl -X POST http://cards-alb-1047621967.us-east-1.elb.amazonaws.com/cards \
 
 **Obtener por ID**
 ```bash
-curl http://cards-alb-1047621967.us-east-1.elb.amazonaws.com/cards/{id}
+curl https://card-service.androidehub.com/cards/{id}
 ```
 
 **Listar con paginación**
 ```bash
-curl "http://cards-alb-1047621967.us-east-1.elb.amazonaws.com/cards?limit=10"
-curl "http://cards-alb-1047621967.us-east-1.elb.amazonaws.com/cards?limit=10&cursor={id}"
+curl "https://card-service.androidehub.com/cards?limit=10"
+curl "https://card-service.androidehub.com/cards?limit=10&cursor={id}"
 ```
 
 **Buscar por últimos 4**
 ```bash
-curl "http://cards-alb-1047621967.us-east-1.elb.amazonaws.com/cards/search?last4=0366"
+curl "https://card-service.androidehub.com/cards/search?last4=0366"
 ```
 
 **Health**
 ```bash
-curl http://cards-alb-1047621967.us-east-1.elb.amazonaws.com/health
+curl https://card-service.androidehub.com/health
 ```
 
 ---
@@ -97,6 +97,8 @@ curl http://cards-alb-1047621967.us-east-1.elb.amazonaws.com/health
 El PAN nunca se guarda en claro. Se cifra con AES-256-GCM antes de persistir — cada cifrado usa un IV aleatorio así que el mismo PAN produce ciphertexts distintos. La clave vive en Secrets Manager. En BD solo queda el `last4` para búsquedas.
 
 El header `Idempotency-Key` evita duplicados en caso de reintentos.
+
+El tráfico hacia el ALB va cifrado en tránsito vía HTTPS (TLS), con certificado emitido por AWS Certificate Manager sobre un dominio propio (`card-service.androidehub.com`).
 
 ---
 

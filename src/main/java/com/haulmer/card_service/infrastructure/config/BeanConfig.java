@@ -17,7 +17,7 @@ public class BeanConfig {
 
     /**
      * Creo el servicio de dominio inyectando el repositorio como puerto de
-     * salida. Si mañana cambio de PostgreSQL a DynamoDB, solo cambio el
+     * salida. Si mañana se cambia de PostgreSQL a DynamoDB, solo cambio el
      * adaptador aquí sin tocar nada del dominio.
      */
     @Bean
